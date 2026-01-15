@@ -1,0 +1,1413 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FMB Consulting - Internes KI-Handbuch</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --primary-light: #818cf8;
+            --accent: #06b6d4;
+            --accent-light: #22d3ee;
+            --dark: #0f172a;
+            --dark-lighter: #1e293b;
+            --gray: #64748b;
+            --gray-light: #94a3b8;
+            --light: #f8fafc;
+            --white: #ffffff;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --gradient-primary: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #06b6d4 100%);
+            --gradient-dark: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            --gradient-card: linear-gradient(145deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.02) 100%);
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 20px 25px -5px rgb(0 0 0 / 0.1);
+            --shadow-xl: 0 25px 50px -12px rgb(0 0 0 / 0.25);
+            --shadow-glow: 0 0 40px rgba(99, 102, 241, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--dark);
+            color: var(--light);
+            line-height: 1.7;
+            overflow-x: hidden;
+        }
+
+        /* Animated Background */
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .bg-animation::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background:
+                radial-gradient(circle at 20% 80%, rgba(99, 102, 241, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(6, 182, 212, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(139, 92, 246, 0.08) 0%, transparent 40%);
+            animation: bgFloat 20s ease-in-out infinite;
+        }
+
+        @keyframes bgFloat {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            33% { transform: translate(2%, 2%) rotate(1deg); }
+            66% { transform: translate(-1%, 1%) rotate(-1deg); }
+        }
+
+        /* Floating Orbs */
+        .orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.4;
+            animation: orbFloat 15s ease-in-out infinite;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .orb-1 {
+            width: 600px;
+            height: 600px;
+            background: var(--primary);
+            top: -200px;
+            right: -200px;
+            animation-delay: 0s;
+        }
+
+        .orb-2 {
+            width: 400px;
+            height: 400px;
+            background: var(--accent);
+            bottom: -100px;
+            left: -100px;
+            animation-delay: -5s;
+        }
+
+        .orb-3 {
+            width: 300px;
+            height: 300px;
+            background: #8b5cf6;
+            top: 50%;
+            left: 50%;
+            animation-delay: -10s;
+        }
+
+        @keyframes orbFloat {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(50px, 30px) scale(1.1); }
+        }
+
+        /* Navigation */
+        .nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            padding: 1rem 2rem;
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.3s ease;
+        }
+
+        .nav.scrolled {
+            padding: 0.75rem 2rem;
+            background: rgba(15, 23, 42, 0.95);
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            text-decoration: none;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.4rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .nav-logo .logo-fmb {
+            background: linear-gradient(135deg, #fff 0%, #e2e8f0 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            padding: 0.3rem 0.6rem;
+            border: 2px solid rgba(99, 102, 241, 0.5);
+            border-radius: 8px;
+            position: relative;
+        }
+
+        .nav-logo .logo-fmb::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.15) 0%, rgba(139, 92, 246, 0.1) 100%);
+            border-radius: 6px;
+            z-index: -1;
+        }
+
+        .nav-logo .logo-text {
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .footer-logo {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 2rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+        }
+
+        .footer-logo .logo-fmb {
+            background: linear-gradient(135deg, #fff 0%, #e2e8f0 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            padding: 0.4rem 0.8rem;
+            border: 2px solid rgba(99, 102, 241, 0.5);
+            border-radius: 10px;
+            position: relative;
+        }
+
+        .footer-logo .logo-fmb::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.15) 0%, rgba(139, 92, 246, 0.1) 100%);
+            border-radius: 8px;
+            z-index: -1;
+        }
+
+        .footer-logo .logo-text {
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 0.5rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--gray-light);
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .nav-links a:hover {
+            color: var(--white);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .nav-links a.active {
+            color: var(--white);
+            background: rgba(99, 102, 241, 0.2);
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 8rem 2rem 4rem;
+            position: relative;
+        }
+
+        .hero-content {
+            max-width: 900px;
+            text-align: center;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(99, 102, 241, 0.1);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            padding: 0.5rem 1.25rem;
+            border-radius: 100px;
+            font-size: 0.85rem;
+            color: var(--primary-light);
+            margin-bottom: 2rem;
+            animation: fadeInUp 0.8s ease;
+        }
+
+        .hero-badge::before {
+            content: '';
+            width: 8px;
+            height: 8px;
+            background: var(--success);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.2); }
+        }
+
+        .hero h1 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: clamp(2.5rem, 6vw, 4.5rem);
+            font-weight: 700;
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+            letter-spacing: -2px;
+            animation: fadeInUp 0.8s ease 0.1s backwards;
+        }
+
+        .hero h1 .gradient {
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-subtitle {
+            font-size: 1.25rem;
+            color: var(--gray-light);
+            max-width: 600px;
+            margin: 0 auto 3rem;
+            animation: fadeInUp 0.8s ease 0.2s backwards;
+        }
+
+        .hero-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            animation: fadeInUp 0.8s ease 0.3s backwards;
+        }
+
+        .hero-card {
+            background: var(--gradient-card);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            padding: 1.5rem;
+            text-align: left;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .hero-card:hover {
+            transform: translateY(-8px);
+            border-color: rgba(99, 102, 241, 0.5);
+            box-shadow: var(--shadow-glow);
+        }
+
+        .hero-card-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .hero-card:nth-child(1) .hero-card-icon { background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%); }
+        .hero-card:nth-child(2) .hero-card-icon { background: linear-gradient(135deg, #06b6d4 0%, #22d3ee 100%); }
+        .hero-card:nth-child(3) .hero-card-icon { background: linear-gradient(135deg, #10b981 0%, #34d399 100%); }
+        .hero-card:nth-child(4) .hero-card-icon { background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%); }
+        .hero-card:nth-child(5) .hero-card-icon { background: linear-gradient(135deg, #ef4444 0%, #f87171 100%); }
+
+        .hero-card h3 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .hero-card p {
+            font-size: 0.85rem;
+            color: var(--gray-light);
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Main Content */
+        .main {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 4rem 2rem 8rem;
+        }
+
+        /* Section Styles */
+        .section {
+            margin-bottom: 6rem;
+            scroll-margin-top: 100px;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .section-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.75rem;
+            flex-shrink: 0;
+        }
+
+        .section-icon.purple { background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%); }
+        .section-icon.cyan { background: linear-gradient(135deg, #06b6d4 0%, #22d3ee 100%); }
+        .section-icon.green { background: linear-gradient(135deg, #10b981 0%, #34d399 100%); }
+        .section-icon.orange { background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%); }
+        .section-icon.red { background: linear-gradient(135deg, #ef4444 0%, #f87171 100%); }
+
+        .section-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 2rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .section-subtitle {
+            color: var(--gray-light);
+            font-size: 0.95rem;
+            margin-top: 0.25rem;
+        }
+
+        /* Cards */
+        .card {
+            background: rgba(30, 41, 59, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            border-color: rgba(255, 255, 255, 0.15);
+            transform: translateY(-2px);
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .card-title-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            background: rgba(99, 102, 241, 0.2);
+        }
+
+        /* Principle Cards */
+        .principles-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .principle-card {
+            background: rgba(30, 41, 59, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 20px;
+            padding: 2rem;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .principle-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--gradient-primary);
+            transform: scaleX(0);
+            transition: transform 0.4s ease;
+        }
+
+        .principle-card:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--shadow-xl);
+            border-color: rgba(99, 102, 241, 0.3);
+        }
+
+        .principle-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .principle-number {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: var(--gradient-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 1.25rem;
+        }
+
+        .principle-card h4 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+        }
+
+        .principle-card p {
+            color: var(--gray-light);
+            font-size: 0.95rem;
+            line-height: 1.7;
+        }
+
+        /* Do's and Don'ts */
+        .dos-donts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .dos-card, .donts-card {
+            border-radius: 20px;
+            padding: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .dos-card {
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .donts-card {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .dos-donts-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .dos-card .dos-donts-title { color: var(--success); }
+        .donts-card .dos-donts-title { color: var(--danger); }
+
+        .dos-donts-list {
+            list-style: none;
+        }
+
+        .dos-donts-list li {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            font-size: 0.95rem;
+        }
+
+        .dos-donts-list li:last-child {
+            border-bottom: none;
+        }
+
+        .dos-donts-list li::before {
+            content: '';
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .dos-card .dos-donts-list li::before {
+            background: var(--success);
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
+        }
+
+        .donts-card .dos-donts-list li::before {
+            background: var(--danger);
+            box-shadow: 0 0 10px rgba(239, 68, 68, 0.5);
+        }
+
+        /* Quote Box */
+        .quote-box {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.15) 0%, rgba(139, 92, 246, 0.1) 100%);
+            border-left: 4px solid var(--primary);
+            border-radius: 0 16px 16px 0;
+            padding: 1.5rem 2rem;
+            margin: 2rem 0;
+            position: relative;
+        }
+
+        .quote-box::before {
+            content: '"';
+            position: absolute;
+            top: -10px;
+            left: 20px;
+            font-size: 4rem;
+            font-family: 'Space Grotesk', sans-serif;
+            color: var(--primary);
+            opacity: 0.3;
+            line-height: 1;
+        }
+
+        .quote-box p {
+            font-size: 1.1rem;
+            font-weight: 500;
+            font-style: italic;
+            color: var(--light);
+        }
+
+        /* Process Steps */
+        .process-steps {
+            position: relative;
+        }
+
+        .process-step {
+            display: flex;
+            gap: 2rem;
+            margin-bottom: 2rem;
+            position: relative;
+        }
+
+        .process-step::before {
+            content: '';
+            position: absolute;
+            left: 28px;
+            top: 60px;
+            bottom: -30px;
+            width: 2px;
+            background: linear-gradient(to bottom, var(--primary), transparent);
+        }
+
+        .process-step:last-child::before {
+            display: none;
+        }
+
+        .step-number {
+            width: 56px;
+            height: 56px;
+            border-radius: 16px;
+            background: var(--gradient-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            flex-shrink: 0;
+            position: relative;
+            z-index: 1;
+        }
+
+        .step-content {
+            flex: 1;
+            background: rgba(30, 41, 59, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            padding: 1.5rem;
+        }
+
+        .step-content h4 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .step-content p {
+            color: var(--gray-light);
+            font-size: 0.95rem;
+        }
+
+        /* Status Badges */
+        .status-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .status-badge {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 1rem 1.25rem;
+            border-radius: 12px;
+            font-weight: 500;
+        }
+
+        .status-badge.success {
+            background: rgba(16, 185, 129, 0.15);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            color: #34d399;
+        }
+
+        .status-badge.warning {
+            background: rgba(245, 158, 11, 0.15);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            color: #fbbf24;
+        }
+
+        .status-badge.danger {
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: #f87171;
+        }
+
+        .status-badge::before {
+            content: '';
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .status-badge.success::before { background: var(--success); }
+        .status-badge.warning::before { background: var(--warning); }
+        .status-badge.danger::before { background: var(--danger); }
+
+        /* Checklist */
+        .checklist {
+            list-style: none;
+        }
+
+        .checklist li {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 12px;
+            margin-bottom: 0.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .checklist li:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .checklist-icon {
+            width: 24px;
+            height: 24px;
+            border-radius: 6px;
+            background: var(--gradient-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            flex-shrink: 0;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 4rem 2rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .footer-logo {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 1rem;
+        }
+
+        .footer p {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        .footer-dev {
+            margin-top: 1.5rem;
+            font-size: 0.8rem;
+            color: var(--gray);
+            opacity: 0.7;
+        }
+
+        .footer-dev span {
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 600;
+        }
+
+        /* Scroll Progress */
+        .scroll-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 3px;
+            background: var(--gradient-primary);
+            z-index: 1001;
+            transition: width 0.1s ease;
+        }
+
+        /* Mobile Menu */
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            color: var(--white);
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 0.5rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                right: 0;
+                background: rgba(15, 23, 42, 0.98);
+                flex-direction: column;
+                padding: 1rem;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            }
+
+            .nav-links.active {
+                display: flex;
+            }
+
+            .mobile-menu-btn {
+                display: block;
+            }
+
+            .hero {
+                padding: 6rem 1.5rem 3rem;
+            }
+
+            .hero h1 {
+                font-size: 2.25rem;
+            }
+
+            .hero-cards {
+                grid-template-columns: 1fr;
+            }
+
+            .main {
+                padding: 2rem 1.5rem 4rem;
+            }
+
+            .section-title {
+                font-size: 1.5rem;
+            }
+
+            .principles-grid,
+            .dos-donts-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .process-step {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .process-step::before {
+                display: none;
+            }
+        }
+
+        /* Animations on scroll */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--dark);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--dark-lighter);
+            border-radius: 5px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--gray);
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated Background -->
+    <div class="bg-animation"></div>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+
+    <!-- Scroll Progress -->
+    <div class="scroll-progress" id="scrollProgress"></div>
+
+    <!-- Navigation -->
+    <nav class="nav" id="nav">
+        <div class="nav-container">
+            <a href="#start" class="nav-logo">
+                <span class="logo-fmb">FMB</span><span class="logo-text">Consulting</span>
+            </a>
+            <button class="mobile-menu-btn" onclick="toggleMenu()">&#9776;</button>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="#start" class="active">Start</a></li>
+                <li><a href="#regelwerk">Regelwerk</a></li>
+                <li><a href="#datenerhebung">Datenerhebung</a></li>
+                <li><a href="#prozesse">Prozesse</a></li>
+                <li><a href="#abschluss">Abschluss</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="hero" id="start">
+        <div class="hero-content">
+            <div class="hero-badge">Interne Dokumentation</div>
+            <h1>Internes <span class="gradient">KI-Handbuch</span></h1>
+            <p class="hero-subtitle">Zentrale Wissensbasis für Bewertung, Prozesse und KI-Einsatz bei FMB Consulting.</p>
+
+            <div class="hero-cards">
+                <a href="#start-section" class="hero-card">
+                    <div class="hero-card-icon">&#128218;</div>
+                    <h3>Start</h3>
+                    <p>Einführung & Überblick</p>
+                </a>
+                <a href="#regelwerk" class="hero-card">
+                    <div class="hero-card-icon">&#128203;</div>
+                    <h3>Mini-Regelwerk</h3>
+                    <p>Grundprinzipien & Do's/Don'ts</p>
+                </a>
+                <a href="#datenerhebung" class="hero-card">
+                    <div class="hero-card-icon">&#128202;</div>
+                    <h3>Datenerhebung</h3>
+                    <p>Zweck, Vorgehen & Regeln</p>
+                </a>
+                <a href="#prozesse" class="hero-card">
+                    <div class="hero-card-icon">&#128260;</div>
+                    <h3>Prozesse</h3>
+                    <p>Prüfung & Rückmeldung</p>
+                </a>
+                <a href="#abschluss" class="hero-card">
+                    <div class="hero-card-icon">&#128274;</div>
+                    <h3>Abschluss</h3>
+                    <p>Gültigkeit & Pflege</p>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main">
+
+        <!-- START Section -->
+        <section class="section fade-in" id="start-section">
+            <div class="section-header">
+                <div class="section-icon purple">&#128218;</div>
+                <div>
+                    <h2 class="section-title">Start</h2>
+                    <p class="section-subtitle">Was ist FMB Consulting und wie nutzt du dieses Handbuch</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3 class="card-title">
+                    <span class="card-title-icon">&#127919;</span>
+                    Was ist FMB Consulting?
+                </h3>
+                <p>FMB Consulting ist spezialisiert auf die Beratung und Begleitung von Unternehmen im Bereich Fördermittel und Qualifizierung. Der Fokus liegt auf einer strukturierten, transparenten Arbeitsweise.</p>
+            </div>
+
+            <div class="card">
+                <h3 class="card-title">
+                    <span class="card-title-icon">&#128196;</span>
+                    Ziel dieses Handbuchs
+                </h3>
+                <p>Dieses Handbuch dient als zentrale Wissensbasis für alle internen Prozesse. Es definiert klare Standards für Bewertungen, Kommunikation und den Einsatz von KI-Werkzeugen.</p>
+            </div>
+
+            <div class="card">
+                <h3 class="card-title">
+                    <span class="card-title-icon">&#128161;</span>
+                    So wird das Handbuch genutzt
+                </h3>
+                <ul class="checklist">
+                    <li><span class="checklist-icon">&#10003;</span> Als Nachschlagewerk für Standardprozesse</li>
+                    <li><span class="checklist-icon">&#10003;</span> Als Entscheidungshilfe bei Unklarheiten</li>
+                    <li><span class="checklist-icon">&#10003;</span> Als Schulungsmaterial für neue Teammitglieder</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- REGELWERK Section -->
+        <section class="section fade-in" id="regelwerk">
+            <div class="section-header">
+                <div class="section-icon cyan">&#128203;</div>
+                <div>
+                    <h2 class="section-title">Mini-Regelwerk</h2>
+                    <p class="section-subtitle">Grundprinzipien, Do's & Don'ts und Entscheidungslogik</p>
+                </div>
+            </div>
+
+            <!-- Principles -->
+            <h3 style="font-size: 1.25rem; margin-bottom: 1.5rem; color: var(--gray-light);">Grundprinzipien</h3>
+            <p style="color: var(--gray-light); margin-bottom: 2rem;">FMB Consulting arbeitet nach klaren, nachvollziehbaren Prinzipien. Diese gelten unabhängig von Projekt, Kunde oder Situation.</p>
+
+            <div class="principles-grid">
+                <div class="principle-card">
+                    <div class="principle-number">1</div>
+                    <h4>Qualität vor Geschwindigkeit</h4>
+                    <p>Schnelle Abschlüsse sind kein Ziel. Saubere Entscheidungen haben Vorrang. Lieber ein Projekt weniger als ein Projekt ohne Substanz.</p>
+                </div>
+                <div class="principle-card">
+                    <div class="principle-number">2</div>
+                    <h4>Struktur vor Bauchgefühl</h4>
+                    <p>Entscheidungen basieren auf klaren Kriterien, nicht auf Stimmung. Erfahrung ist wertvoll – Struktur ist verbindlich.</p>
+                </div>
+                <div class="principle-card">
+                    <div class="principle-number">3</div>
+                    <h4>Förderlogik vor Wunschdenken</h4>
+                    <p>Förderfähigkeit wird sachlich geprüft. Nicht jede Idee ist förderfähig – und das ist in Ordnung. Versprechen nur wenn fachlich haltbar.</p>
+                </div>
+                <div class="principle-card">
+                    <div class="principle-number">4</div>
+                    <h4>Einfachheit vor Komplexität</h4>
+                    <p>Komplexe Sachverhalte werden so erklärt, dass sie verstanden und umgesetzt werden können. Komplexität ist kein Qualitätsmerkmal.</p>
+                </div>
+            </div>
+
+            <div class="quote-box" style="margin-top: 3rem;">
+                <p>Kurz. Klar. Nachvollziehbar. Lieber eine saubere Aussage als zehn weiche Sätze.</p>
+            </div>
+
+            <!-- Do's and Don'ts -->
+            <div class="dos-donts-grid" style="margin-top: 3rem;">
+                <div class="dos-card">
+                    <h3 class="dos-donts-title">
+                        <span style="font-size: 1.5rem;">&#10003;</span>
+                        Do's
+                    </h3>
+                    <ul class="dos-donts-list">
+                        <li>Klar, ruhig und verbindlich kommunizieren</li>
+                        <li>Nur Aussagen treffen, die fachlich belastbar sind</li>
+                        <li>Förderlogik und Voraussetzungen immer sauber prüfen</li>
+                        <li>Erwartungen aktiv steuern (keine falschen Hoffnungen)</li>
+                        <li>Dokumentation kurz, aber vollständig halten</li>
+                        <li>Bei Unklarheit intern nachfragen statt improvisieren</li>
+                    </ul>
+                </div>
+                <div class="donts-card">
+                    <h3 class="dos-donts-title">
+                        <span style="font-size: 1.5rem;">&#10007;</span>
+                        Don'ts
+                    </h3>
+                    <ul class="dos-donts-list">
+                        <li>Keine Versprechen ohne Prüfung</li>
+                        <li>Keine "Vielleicht"-Formulierungen, wenn es Fakten gibt</li>
+                        <li>Kein Fachchinesisch ohne Erklärung</li>
+                        <li>Keine langen Romane in Nachrichten oder E-Mails</li>
+                        <li>Keine Diskussionen ohne Ziel</li>
+                        <li>Keine Angebote "ins Blaue" ohne klare Basis</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- KOMDIS -->
+            <div class="card" style="margin-top: 3rem;">
+                <h3 class="card-title">
+                    <span class="card-title-icon">&#9878;</span>
+                    Entscheidungslogik (KOMDIS)
+                </h3>
+                <p style="margin-bottom: 1.5rem;">Die Entscheidungsgrundlage bildet der <strong>KOMDIS-Fragebogen</strong>. Alle relevanten Kriterien (Kerngeschäft, Mitarbeitende, Bedarf, Förderfähigkeit) werden dort systematisch abgefragt.</p>
+
+                <div class="status-grid">
+                    <div class="status-badge success">Förderfähig = Projekt möglich</div>
+                    <div class="status-badge warning">Unklar = Rückfrage nötig</div>
+                    <div class="status-badge danger">Nicht förderfähig = Kein Projekt</div>
+                </div>
+
+                <div class="quote-box" style="margin-top: 1.5rem;">
+                    <p>KOMDIS schlägt Bauchgefühl. Der Fragebogen ist maßgeblich – Entscheidungen werden nicht außerhalb des Fragebogens getroffen.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- DATENERHEBUNG Section -->
+        <section class="section fade-in" id="datenerhebung">
+            <div class="section-header">
+                <div class="section-icon green">&#128202;</div>
+                <div>
+                    <h2 class="section-title">Datenerhebung</h2>
+                    <p class="section-subtitle">Zweck, Vorgehen und verbindliche Regeln</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3 class="card-title">
+                    <span class="card-title-icon">&#127919;</span>
+                    Zweck
+                </h3>
+                <p>Der <strong>KOMDIS-Fragebogen</strong> und die <strong>Excel-Tabelle</strong> dienen der internen Prüfung. Sie sind die Grundlage, um:</p>
+                <ul class="checklist" style="margin-top: 1rem;">
+                    <li><span class="checklist-icon">&#10003;</span> Die grundsätzliche Förderfähigkeit des Unternehmens zu prüfen</li>
+                    <li><span class="checklist-icon">&#10003;</span> Den konkreten Förderumfang zu ermitteln</li>
+                </ul>
+            </div>
+
+            <h3 style="font-size: 1.25rem; margin: 2rem 0 1.5rem; color: var(--gray-light);">Vorgehen</h3>
+
+            <div class="process-steps">
+                <div class="process-step">
+                    <div class="step-number">1</div>
+                    <div class="step-content">
+                        <h4>Unterlagen bereitstellen</h4>
+                        <p>Unternehmen erhält den KOMDIS-Fragebogen und die Excel-Tabelle (Mustervorlage)</p>
+                    </div>
+                </div>
+                <div class="process-step">
+                    <div class="step-number">2</div>
+                    <div class="step-content">
+                        <h4>Daten eintragen</h4>
+                        <p>Das Unternehmen trägt in der Excel-Tabelle alle Mitarbeitenden ein, die für eine Schulung vorgesehen sind</p>
+                    </div>
+                </div>
+                <div class="process-step">
+                    <div class="step-number">3</div>
+                    <div class="step-content">
+                        <h4>Auswertung</h4>
+                        <p>Die Daten werden intern ausgewertet und aufbereitet</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="quote-box">
+                <p>Ohne KOMDIS-Fragebogen und Excel-Tabelle keine Förderprüfung. Daten vor Einschätzung.</p>
+            </div>
+        </section>
+
+        <!-- PROZESSE Section -->
+        <section class="section fade-in" id="prozesse">
+            <div class="section-header">
+                <div class="section-icon orange">&#128260;</div>
+                <div>
+                    <h2 class="section-title">Prozesse</h2>
+                    <p class="section-subtitle">Prüfung, Ergebnis, Rückmeldung und Übergabe</p>
+                </div>
+            </div>
+
+            <!-- Prüfung & Ergebnis -->
+            <div class="card">
+                <h3 class="card-title">
+                    <span class="card-title-icon">&#128270;</span>
+                    Prüfung & Ergebnis
+                </h3>
+                <p style="margin-bottom: 1.5rem;">Die eingereichten Unterlagen werden intern geprüft. Grundlage sind der KOMDIS-Fragebogen und die Excel-Tabelle mit Mitarbeitendendaten.</p>
+
+                <h4 style="font-size: 1rem; color: var(--gray-light); margin-bottom: 1rem;">Prüfungsschwerpunkte:</h4>
+                <ul class="checklist">
+                    <li><span class="checklist-icon">&#10003;</span> Grundsätzliche Förderfähigkeit des Unternehmens</li>
+                    <li><span class="checklist-icon">&#10003;</span> Anzahl der förderfähigen Mitarbeitenden</li>
+                    <li><span class="checklist-icon">&#10003;</span> Möglicher Förderumfang (Maßnahmen & Zuschüsse)</li>
+                </ul>
+
+                <h4 style="font-size: 1rem; color: var(--gray-light); margin: 1.5rem 0 1rem;">Ergebnis-Einordnung:</h4>
+                <div class="status-grid">
+                    <div class="status-badge success">Förderfähig</div>
+                    <div class="status-badge warning">Eingeschränkt förderfähig</div>
+                    <div class="status-badge danger">Nicht förderfähig</div>
+                </div>
+
+                <div class="quote-box" style="margin-top: 1.5rem;">
+                    <p>Erst prüfen, dann zusagen. Bewertung erfolgt erst nach vollständiger Prüfung.</p>
+                </div>
+            </div>
+
+            <!-- Rückmeldung -->
+            <div class="card">
+                <h3 class="card-title">
+                    <span class="card-title-icon">&#128172;</span>
+                    Rückmeldung an das Unternehmen
+                </h3>
+                <p style="margin-bottom: 1.5rem;">Die Rückmeldung erfolgt erst nach abgeschlossener Prüfung.</p>
+
+                <h4 style="font-size: 1rem; color: var(--gray-light); margin-bottom: 1rem;">Inhalt der Rückmeldung:</h4>
+                <ul class="checklist">
+                    <li><span class="checklist-icon">&#10003;</span> Ergebnis der Förderprüfung</li>
+                    <li><span class="checklist-icon">&#10003;</span> Einordnung der Förderfähigkeit</li>
+                    <li><span class="checklist-icon">&#10003;</span> Nächste mögliche Schritte</li>
+                </ul>
+
+                <h4 style="font-size: 1rem; color: var(--gray-light); margin: 1.5rem 0 1rem;">Kommunikationsregel:</h4>
+                <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+                    <span style="background: rgba(99, 102, 241, 0.2); padding: 0.5rem 1rem; border-radius: 100px; font-size: 0.9rem;">Sachlich</span>
+                    <span style="background: rgba(99, 102, 241, 0.2); padding: 0.5rem 1rem; border-radius: 100px; font-size: 0.9rem;">Klar</span>
+                    <span style="background: rgba(99, 102, 241, 0.2); padding: 0.5rem 1rem; border-radius: 100px; font-size: 0.9rem;">Ohne Übertreibung</span>
+                    <span style="background: rgba(99, 102, 241, 0.2); padding: 0.5rem 1rem; border-radius: 100px; font-size: 0.9rem;">Ohne Garantien vor Bewilligung</span>
+                </div>
+
+                <div class="quote-box" style="margin-top: 1.5rem;">
+                    <p>Fakten statt Versprechen. Keine Rückmeldung ohne geprüftes Ergebnis.</p>
+                </div>
+            </div>
+
+            <!-- Weiteres Vorgehen -->
+            <div class="card">
+                <h3 class="card-title">
+                    <span class="card-title-icon">&#128640;</span>
+                    Weiteres Vorgehen / Übergabe
+                </h3>
+                <p style="margin-bottom: 1.5rem;">Nach der Rückmeldung wird das weitere Vorgehen festgelegt.</p>
+
+                <div class="principles-grid">
+                    <div class="principle-card" style="border-left: 4px solid var(--success);">
+                        <h4 style="color: var(--success);">Förderfähig</h4>
+                        <p>Übergabe an den zuständigen Partner / nächsten Prozessschritt</p>
+                    </div>
+                    <div class="principle-card" style="border-left: 4px solid var(--warning);">
+                        <h4 style="color: var(--warning);">Eingeschränkt förderfähig</h4>
+                        <p>Klärung von Anpassungen oder Alternativen</p>
+                    </div>
+                    <div class="principle-card" style="border-left: 4px solid var(--danger);">
+                        <h4 style="color: var(--danger);">Nicht förderfähig</h4>
+                        <p>Sachliche Absage, Prozess endet</p>
+                    </div>
+                </div>
+
+                <div class="quote-box" style="margin-top: 1.5rem;">
+                    <p>Klarheit vor Aktion. Kein Übergang ohne klares Ergebnis.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ABSCHLUSS Section -->
+        <section class="section fade-in" id="abschluss">
+            <div class="section-header">
+                <div class="section-icon red">&#128274;</div>
+                <div>
+                    <h2 class="section-title">Abschluss</h2>
+                    <p class="section-subtitle">Gültigkeit & Pflege des Handbuchs</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3 class="card-title">
+                    <span class="card-title-icon">&#128220;</span>
+                    Gültigkeit & Pflege
+                </h3>
+                <p style="margin-bottom: 1.5rem;">Dieses Handbuch bildet die verbindliche Grundlage für interne Abläufe bei FMB Consulting.</p>
+
+                <div style="background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.3); border-radius: 12px; padding: 1.5rem; margin-bottom: 1.5rem;">
+                    <h4 style="color: var(--success); margin-bottom: 0.75rem;">Improvisation ist zulässig und erwünscht</h4>
+                    <p style="color: var(--gray-light);">Sofern sie auf bestehenden Fakten, Daten und Förderlogiken basiert.</p>
+                </div>
+
+                <div style="background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.3); border-radius: 12px; padding: 1.5rem;">
+                    <h4 style="color: var(--danger); margin-bottom: 0.75rem;">Nicht zulässig sind:</h4>
+                    <ul class="checklist">
+                        <li><span class="checklist-icon" style="background: var(--danger);">&#10007;</span> Erfundene Annahmen</li>
+                        <li><span class="checklist-icon" style="background: var(--danger);">&#10007;</span> Unbelegte Zusagen</li>
+                        <li><span class="checklist-icon" style="background: var(--danger);">&#10007;</span> Abweichungen ohne sachliche Grundlage</li>
+                    </ul>
+                </div>
+
+                <p style="margin-top: 1.5rem; color: var(--gray-light);">Ergänzungen und Anpassungen erfolgen bewusst und strukturiert.</p>
+
+                <div class="quote-box" style="margin-top: 1.5rem;">
+                    <p>Improvisieren ja – erfinden nein.</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-logo">
+            <span class="logo-fmb">FMB</span><span class="logo-text">Consulting</span>
+        </div>
+        <p>Internes KI-Handbuch | Zentrale Wissensbasis</p>
+        <p class="footer-dev">Developed by <span>Mas0n1x</span></p>
+    </footer>
+
+    <script>
+        // Scroll Progress
+        window.addEventListener('scroll', () => {
+            const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const scrolled = (winScroll / height) * 100;
+            document.getElementById('scrollProgress').style.width = scrolled + '%';
+
+            // Nav background on scroll
+            const nav = document.getElementById('nav');
+            if (winScroll > 50) {
+                nav.classList.add('scrolled');
+            } else {
+                nav.classList.remove('scrolled');
+            }
+        });
+
+        // Fade in on scroll
+        const observerOptions = {
+            root: null,
+            rootMargin: '0px',
+            threshold: 0.1
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.fade-in').forEach(el => {
+            observer.observe(el);
+        });
+
+        // Active nav link
+        const sections = document.querySelectorAll('section[id]');
+        const navLinks = document.querySelectorAll('.nav-links a');
+
+        window.addEventListener('scroll', () => {
+            let current = '';
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                const sectionHeight = section.clientHeight;
+                if (scrollY >= sectionTop - 200) {
+                    current = section.getAttribute('id');
+                }
+            });
+
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href').includes(current) ||
+                    (current === 'start-section' && link.getAttribute('href') === '#start')) {
+                    link.classList.add('active');
+                }
+            });
+        });
+
+        // Mobile menu toggle
+        function toggleMenu() {
+            const navLinks = document.getElementById('navLinks');
+            navLinks.classList.toggle('active');
+        }
+
+        // Close mobile menu on link click
+        document.querySelectorAll('.nav-links a').forEach(link => {
+            link.addEventListener('click', () => {
+                document.getElementById('navLinks').classList.remove('active');
+            });
+        });
+
+        // Smooth scroll for hero cards
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
